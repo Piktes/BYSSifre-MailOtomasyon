@@ -1,0 +1,21 @@
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# User Data (Sensitive)
+*.xlsx
+*.xls
+sablonlar.json
+*.log
+*.csv
+
+# OS specific
+.DS_Store
+Thumbs.db
