@@ -267,6 +267,7 @@ class BYSOtomasyonApp:
         }
         
         # Mail Ayarları Verileri
+        self.email_subject = tk.StringVar(value="BYS Hesap Bilgileri")
         self.cc_address = tk.StringVar()
         self.sender_account = tk.StringVar()
         self.attachments = []  # Dosya yolları listesi
@@ -370,16 +371,21 @@ class BYSOtomasyonApp:
         # Sütun ayarları
         mail_frame.columnconfigure(1, weight=1)
 
-        # 1. Satır: CC
-        tk.Label(mail_frame, text="CC Adresi:", font=("Segoe UI", 9, "bold")).grid(row=0, column=0, sticky="w", padx=10, pady=5)
-        self.cc_entry = tk.Entry(mail_frame, textvariable=self.cc_address, font=("Segoe UI", 9))
-        self.cc_entry.grid(row=0, column=1, sticky="ew", padx=10, pady=5)
+        # 1. Satır: Konu
+        tk.Label(mail_frame, text="Konu:", font=("Segoe UI", 9, "bold")).grid(row=0, column=0, sticky="w", padx=10, pady=5)
+        self.subject_entry = tk.Entry(mail_frame, textvariable=self.email_subject, font=("Segoe UI", 9))
+        self.subject_entry.grid(row=0, column=1, sticky="ew", padx=10, pady=5)
 
-        # 2. Satır: Dosya
-        tk.Label(mail_frame, text="Ek Dosyalar:", font=("Segoe UI", 9, "bold")).grid(row=1, column=0, sticky="w", padx=10, pady=5)
+        # 2. Satır: CC
+        tk.Label(mail_frame, text="CC Adresi:", font=("Segoe UI", 9, "bold")).grid(row=1, column=0, sticky="w", padx=10, pady=5)
+        self.cc_entry = tk.Entry(mail_frame, textvariable=self.cc_address, font=("Segoe UI", 9))
+        self.cc_entry.grid(row=1, column=1, sticky="ew", padx=10, pady=5)
+
+        # 3. Satır: Dosya
+        tk.Label(mail_frame, text="Ek Dosyalar:", font=("Segoe UI", 9, "bold")).grid(row=2, column=0, sticky="w", padx=10, pady=5)
         
         att_row = tk.Frame(mail_frame)
-        att_row.grid(row=1, column=1, sticky="w", padx=10, pady=5)
+        att_row.grid(row=2, column=1, sticky="w", padx=10, pady=5)
         self._widgets["att_row"] = att_row
         
         self.btn_add_att = tk.Button(att_row, text="📎 Dosya Ekle", command=self._on_add_attachment,
@@ -390,9 +396,9 @@ class BYSOtomasyonApp:
         self.att_list_frame.pack(side="left", padx=10)
         self._widgets["att_list"] = self.att_list_frame
 
-        # 3. Satır: Gönderen & Seçenekler
+        # 4. Satır: Gönderen & Seçenekler
         row3 = tk.Frame(mail_frame)
-        row3.grid(row=2, column=0, columnspan=2, sticky="ew", padx=10, pady=5)
+        row3.grid(row=3, column=0, columnspan=2, sticky="ew", padx=10, pady=5)
         self._widgets["mail_row3"] = row3
 
         tk.Label(row3, text="Gönderen:", font=("Segoe UI", 9, "bold")).pack(side="left")
@@ -1887,7 +1893,7 @@ class BYSOtomasyonApp:
             final_body = html_body.replace("{kullanici_adi}", u["kullanici_adi"])
             final_body = final_body.replace("{yeni_sifre}", u.get("yeni_sifre", ""))
             
-            subject = "BYS Hesap Bilgileri" # Konu sabit
+            subject = self.email_subject.get().strip() or "BYS Hesap Bilgileri"
             
             self.log(f"[{i+1}/{total}] 📧 Gönderiliyor → {mail_addr} ({tur})")
             self._set_status(f"Mail gönderiliyor: {i+1}/{total}")
@@ -2072,6 +2078,7 @@ class BYSOtomasyonApp:
         # Detaylı Onay Dialogu
         total_user = len(self.users_data)
         sender = self.sender_account.get() or "Varsayılan"
+        subject = self.email_subject.get() or "BYS Hesap Bilgileri"
         cc = self.cc_address.get() or "Yok"
         att_count = len(self.attachments)
         
@@ -2085,6 +2092,7 @@ class BYSOtomasyonApp:
             f"─────────────────────────────\n"
             f"• Alıcı Sayısı:  {total_user}\n"
             f"• Gönderen:      {sender}\n"
+            f"• Konu:          {subject}\n"
             f"• CC:            {cc}\n"
             f"• Ek Dosyalar:   {att_count} adet\n"
             f"• Seçenekler:    {opts_str}\n"
